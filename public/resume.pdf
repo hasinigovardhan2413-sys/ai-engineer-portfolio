@@ -1,0 +1,102 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 2235 >>
+stream
+BT
+/F2 20 Tf
+48 740 Td
+(BHAGYA SRI GANUGULA) Tj
+/F1 10.5 Tf
+0 -18 Td
+(Aspiring AI/ML Engineer | B.Tech CSE \(Artificial Intelligence\), Expected 2028) Tj
+0 -14 Td
+(Location: Visakhapatnam, India | Email: hasinigovardhan2413@gmail.com) Tj
+0 -14 Td
+(GitHub: github.com/hasinigovardhan2413-sys | LinkedIn: linkedin.com/in/bhagya-sri-ganugula-210881405) Tj
+/F2 12.5 Tf
+0 -28 Td
+(EDUCATION) Tj
+/F1 10.5 Tf
+0 -16 Td
+(B.Tech - Computer Science and Engineering \(Artificial Intelligence\) | Expected 2028) Tj
+0 -14 Td
+(Vignan's Institute of Engineering for Women, Visakhapatnam, India) Tj
+/F2 12.5 Tf
+0 -26 Td
+(INTERNSHIPS) Tj
+/F2 10.5 Tf
+0 -16 Td
+(Cognifyz Technology - Data Analytics Intern \(June 15, 2026 - July 14, 2026\)) Tj
+/F1 10 Tf
+0 -14 Td
+(Technologies: Python, Excel, SQL, Data Analytics) Tj
+0 -14 Td
+(- Queried and aggregated structured datasets using SQL and analyzed records in Python and Excel.) Tj
+/F2 10.5 Tf
+0 -20 Td
+(Skillcraft Technology - Machine Learning Intern \(May 15, 2026 - June 14, 2026\)) Tj
+/F1 10 Tf
+0 -14 Td
+(Technologies: Python, Scikit-learn, Matplotlib) Tj
+0 -14 Td
+(- Built reproducible ML pipelines with Scikit-learn and visualized model behavior in Matplotlib.) Tj
+/F2 12.5 Tf
+0 -26 Td
+(PROJECTS) Tj
+/F1 10 Tf
+0 -16 Td
+(- Customer Segmentation: Unsupervised clustering workflow \(Python, Pandas, NumPy, Scikit-learn, Matplotlib\)) Tj
+0 -15 Td
+(- Hand Gesture Recognition: Vision-based gesture classification \(Python, Machine Learning, Scikit-learn\)) Tj
+0 -15 Td
+(- Support Vector Machine for Image Classification: Kernel SVM classifier \(Python, Scikit-learn, NumPy\)) Tj
+0 -15 Td
+(- Sentiment Analysis using Python and NLP: Text preprocessing & polarity classification \(Python, NLP\)) Tj
+/F2 12.5 Tf
+0 -26 Td
+(TECHNICAL SKILLS) Tj
+/F1 10 Tf
+0 -16 Td
+(Programming: Python, Java | Databases: SQL | AI/ML: Machine Learning, NLP, Generative AI, Scikit-learn) Tj
+0 -15 Td
+(Data Science: NumPy, Pandas, Matplotlib, Data Analysis, Data Visualization) Tj
+0 -15 Td
+(Tools: Google Colab, Jupyter Notebook, VS Code, Git, GitHub, Excel) Tj
+/F2 12.5 Tf
+0 -26 Td
+(CERTIFICATIONS) Tj
+/F1 10 Tf
+0 -16 Td
+(HackerRank Python Basics | HackerRank Java Basics | Tata Data Analytics Job Simulation | Google Cloud AI) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000002538 00000 n 
+0000002608 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2683
+%%EOF

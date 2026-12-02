@@ -1,0 +1,360 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Primitive Helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'hasinigovardhan2413@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isSafeUrlOrEmpty(val, minLen, maxLen) {
+      return isValidString(val, minLen, maxLen)
+        && (val == '' || val.matches('^https?://.*') || val.matches('^/[^/].*'));
+    }
+
+    function isValidStringList(arr, minItems, maxItems) {
+      return arr is list
+        && arr.size() >= minItems
+        && arr.size() <= maxItems
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 600));
+    }
+
+    function hasValidCreateMeta(data) {
+      return data.authorUid == request.auth.uid
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function hasValidUpdateMeta(data) {
+      return data.authorUid == existing().authorUid
+        && data.createdAt == existing().createdAt
+        && data.updatedAt == request.time;
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidPortfolioProfile(data) {
+      return data.keys().hasAll([
+        'published', 'fullName', 'primaryRole', 'animatedRoles', 'headlineBio',
+        'location', 'availabilityLabel', 'emailAddress', 'githubUrl', 'linkedinUrl',
+        'resumeUrl', 'heroImageUrl', 'aboutHeading', 'aboutParagraphs', 'interests',
+        'seeded', 'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'published', 'fullName', 'primaryRole', 'animatedRoles', 'headlineBio',
+        'location', 'availabilityLabel', 'emailAddress', 'githubUrl', 'linkedinUrl',
+        'resumeUrl', 'heroImageUrl', 'aboutHeading', 'aboutParagraphs', 'interests',
+        'seeded', 'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.published is bool
+      && data.seeded is bool
+      && isValidString(data.fullName, 2, 120)
+      && isValidString(data.primaryRole, 2, 120)
+      && isValidStringList(data.animatedRoles, 1, 10)
+      && isValidString(data.headlineBio, 10, 600)
+      && isValidString(data.location, 1, 120)
+      && isValidString(data.availabilityLabel, 2, 140)
+      && isValidString(data.emailAddress, 5, 160)
+      && isSafeUrlOrEmpty(data.githubUrl, 0, 300)
+      && isSafeUrlOrEmpty(data.linkedinUrl, 0, 300)
+      && isSafeUrlOrEmpty(data.resumeUrl, 1, 500)
+      && isSafeUrlOrEmpty(data.heroImageUrl, 1, 500)
+      && isValidString(data.aboutHeading, 5, 240)
+      && isValidStringList(data.aboutParagraphs, 1, 6)
+      && isValidStringList(data.interests, 1, 12)
+      && isValidString(data.authorUid, 1, 128)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSkillCategory(data) {
+      return data.keys().hasAll([
+        'published', 'category', 'summary', 'items', 'displayOrder',
+        'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'published', 'category', 'summary', 'items', 'displayOrder',
+        'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.published is bool
+      && data.category in ['Programming', 'AI/ML', 'Data Science', 'Tools', 'Databases']
+      && isValidString(data.summary, 5, 240)
+      && isValidStringList(data.items, 1, 20)
+      && data.displayOrder is number
+      && data.displayOrder >= 0
+      && data.displayOrder <= 100
+      && isValidString(data.authorUid, 1, 128)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+        'published', 'title', 'category', 'description', 'problemStatement',
+        'contribution', 'technologies', 'imageUrl', 'githubUrl', 'liveDemoUrl',
+        'completionDate', 'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'published', 'title', 'category', 'description', 'problemStatement',
+        'contribution', 'technologies', 'imageUrl', 'githubUrl', 'liveDemoUrl',
+        'completionDate', 'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.published is bool
+      && isValidString(data.title, 2, 140)
+      && data.category in ['Machine Learning', 'Computer Vision', 'NLP', 'Generative AI', 'Data Analytics']
+      && isValidString(data.description, 10, 1200)
+      && isValidString(data.problemStatement, 10, 800)
+      && isValidString(data.contribution, 5, 800)
+      && isValidStringList(data.technologies, 1, 15)
+      && isSafeUrlOrEmpty(data.imageUrl, 0, 800)
+      && isSafeUrlOrEmpty(data.githubUrl, 0, 500)
+      && isSafeUrlOrEmpty(data.liveDemoUrl, 0, 500)
+      && isValidString(data.completionDate, 2, 60)
+      && isValidString(data.authorUid, 1, 128)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidInternship(data) {
+      return data.keys().hasAll([
+        'published', 'role', 'organization', 'period', 'type', 'summary',
+        'technologies', 'highlights', 'displayOrder', 'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'published', 'role', 'organization', 'period', 'type', 'summary',
+        'technologies', 'highlights', 'displayOrder', 'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.published is bool
+      && isValidString(data.role, 2, 120)
+      && isValidString(data.organization, 2, 140)
+      && isValidString(data.period, 4, 100)
+      && isValidString(data.type, 2, 60)
+      && isValidString(data.summary, 10, 600)
+      && isValidStringList(data.technologies, 1, 15)
+      && isValidStringList(data.highlights, 1, 10)
+      && data.displayOrder is number
+      && data.displayOrder >= 0
+      && data.displayOrder <= 100
+      && isValidString(data.authorUid, 1, 128)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCertification(data) {
+      return data.keys().hasAll([
+        'published', 'name', 'issuer', 'completionDate', 'assetUrl', 'assetType',
+        'verificationUrl', 'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'published', 'name', 'issuer', 'completionDate', 'assetUrl', 'assetType',
+        'verificationUrl', 'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.published is bool
+      && isValidString(data.name, 2, 160)
+      && isValidString(data.issuer, 2, 140)
+      && isValidString(data.completionDate, 2, 60)
+      && isSafeUrlOrEmpty(data.assetUrl, 0, 800)
+      && data.assetType in ['none', 'image', 'pdf']
+      && isSafeUrlOrEmpty(data.verificationUrl, 0, 500)
+      && isValidString(data.authorUid, 1, 128)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCourse(data) {
+      return data.keys().hasAll([
+        'published', 'name', 'provider', 'completionDate', 'certificateUrl',
+        'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'published', 'name', 'provider', 'completionDate', 'certificateUrl',
+        'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.published is bool
+      && isValidString(data.name, 2, 160)
+      && isValidString(data.provider, 2, 140)
+      && isValidString(data.completionDate, 2, 60)
+      && isSafeUrlOrEmpty(data.certificateUrl, 0, 500)
+      && isValidString(data.authorUid, 1, 128)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAchievement(data) {
+      return data.keys().hasAll([
+        'published', 'title', 'issuer', 'date', 'description',
+        'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'published', 'title', 'issuer', 'date', 'description',
+        'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.published is bool
+      && isValidString(data.title, 2, 160)
+      && isValidString(data.issuer, 2, 140)
+      && isValidString(data.date, 2, 60)
+      && isValidString(data.description, 5, 600)
+      && isValidString(data.authorUid, 1, 128)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidEducation(data) {
+      return data.keys().hasAll([
+        'published', 'degree', 'specialization', 'institution', 'location',
+        'expectedGraduation', 'coursework', 'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'published', 'degree', 'specialization', 'institution', 'location',
+        'expectedGraduation', 'coursework', 'authorUid', 'createdAt', 'updatedAt'
+      ])
+      && data.published is bool
+      && isValidString(data.degree, 2, 140)
+      && isValidString(data.specialization, 2, 160)
+      && isValidString(data.institution, 2, 160)
+      && isValidString(data.location, 2, 120)
+      && isValidString(data.expectedGraduation, 2, 80)
+      && isValidStringList(data.coursework, 1, 15)
+      && isValidString(data.authorUid, 1, 128)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isAdmin() || (isVerifiedUser() && request.auth.uid == userId));
+      allow list, write: if false;
+    }
+
+    match /portfolio_meta/{docId} {
+      allow get: if isValidId(docId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(docId) && isAdmin() && isValidPortfolioProfile(incoming()) && hasValidCreateMeta(incoming());
+      allow update: if isValidId(docId) && isAdmin() && isValidPortfolioProfile(incoming()) && hasValidUpdateMeta(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'published', 'fullName', 'primaryRole', 'animatedRoles', 'headlineBio',
+          'location', 'availabilityLabel', 'emailAddress', 'githubUrl', 'linkedinUrl',
+          'resumeUrl', 'heroImageUrl', 'aboutHeading', 'aboutParagraphs', 'interests',
+          'seeded', 'updatedAt'
+        ]);
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    match /skills/{skillId} {
+      allow get: if isValidId(skillId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(skillId) && isAdmin() && isValidSkillCategory(incoming()) && hasValidCreateMeta(incoming());
+      allow update: if isValidId(skillId) && isAdmin() && isValidSkillCategory(incoming()) && hasValidUpdateMeta(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'published', 'category', 'summary', 'items', 'displayOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(skillId) && isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(projectId) && isAdmin() && isValidProject(incoming()) && hasValidCreateMeta(incoming());
+      allow update: if isValidId(projectId) && isAdmin() && isValidProject(incoming()) && hasValidUpdateMeta(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'published', 'title', 'category', 'description', 'problemStatement',
+          'contribution', 'technologies', 'imageUrl', 'githubUrl', 'liveDemoUrl',
+          'completionDate', 'updatedAt'
+        ]);
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    match /internships/{internshipId} {
+      allow get: if isValidId(internshipId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(internshipId) && isAdmin() && isValidInternship(incoming()) && hasValidCreateMeta(incoming());
+      allow update: if isValidId(internshipId) && isAdmin() && isValidInternship(incoming()) && hasValidUpdateMeta(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'published', 'role', 'organization', 'period', 'type', 'summary',
+          'technologies', 'highlights', 'displayOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(internshipId) && isAdmin();
+    }
+
+    match /certifications/{certId} {
+      allow get: if isValidId(certId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(certId) && isAdmin() && isValidCertification(incoming()) && hasValidCreateMeta(incoming());
+      allow update: if isValidId(certId) && isAdmin() && isValidCertification(incoming()) && hasValidUpdateMeta(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'published', 'name', 'issuer', 'completionDate', 'assetUrl',
+          'assetType', 'verificationUrl', 'updatedAt'
+        ]);
+      allow delete: if isValidId(certId) && isAdmin();
+    }
+
+    match /courses/{courseId} {
+      allow get: if isValidId(courseId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(courseId) && isAdmin() && isValidCourse(incoming()) && hasValidCreateMeta(incoming());
+      allow update: if isValidId(courseId) && isAdmin() && isValidCourse(incoming()) && hasValidUpdateMeta(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'published', 'name', 'provider', 'completionDate', 'certificateUrl', 'updatedAt'
+        ]);
+      allow delete: if isValidId(courseId) && isAdmin();
+    }
+
+    match /achievements/{achievementId} {
+      allow get: if isValidId(achievementId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(achievementId) && isAdmin() && isValidAchievement(incoming()) && hasValidCreateMeta(incoming());
+      allow update: if isValidId(achievementId) && isAdmin() && isValidAchievement(incoming()) && hasValidUpdateMeta(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'published', 'title', 'issuer', 'date', 'description', 'updatedAt'
+        ]);
+      allow delete: if isValidId(achievementId) && isAdmin();
+    }
+
+    match /education/{eduId} {
+      allow get: if isValidId(eduId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(eduId) && isAdmin() && isValidEducation(incoming()) && hasValidCreateMeta(incoming());
+      allow update: if isValidId(eduId) && isAdmin() && isValidEducation(incoming()) && hasValidUpdateMeta(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'published', 'degree', 'specialization', 'institution', 'location',
+          'expectedGraduation', 'coursework', 'updatedAt'
+        ]);
+      allow delete: if isValidId(eduId) && isAdmin();
+    }
+  }
+}
